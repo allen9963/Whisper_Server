@@ -1,5 +1,6 @@
 from pydub import AudioSegment
 import math
+import numpy as np
 
 def cut_audio_by_second(input_file, output_prefix, segment_duration_sec):
     """
@@ -12,6 +13,7 @@ def cut_audio_by_second(input_file, output_prefix, segment_duration_sec):
     """
     # 讀取音檔
     audio = AudioSegment.from_file(input_file)
+    print(type(audio))
     duration_ms = len(audio) # 音檔總長度（毫秒）
 
     # 計算需要切割的次數
@@ -28,16 +30,18 @@ def cut_audio_by_second(input_file, output_prefix, segment_duration_sec):
 
         # 截取片段
         segment = audio[start_time:end_time]
-
+        samples = np.array(segment.get_array_of_samples()).astype(np.float32)
+        normalized = samples / np.max(np.abs(samples))
+        segment = segment._spawn((normalized * 32767).astype(np.int16).tobytes())
         # 產生輸出檔名
         output_file = f"{output_prefix}_segment_{i+1:03d}.wav"
 
         # 匯出片段
-        segment.export(f"audio_data1\\{output_file}", format="wav")
+        segment.export(f"audio_data_normalizer\\{output_file}", format="wav")
         print(f"已匯出: {output_file}")
 
 # 範例用法
-input_audio = "20251106104253.wav" # 替換成您的音檔路徑
+input_audio = "test_data\\test_1.wav" # 替換成您的音檔路徑
 output_file_prefix = "test_audio"
 segment_duration = 3 # 每段 3 秒
 
